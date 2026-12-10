@@ -47,6 +47,7 @@ import eu.unibrief.app.R
 import eu.unibrief.app.data.local.FollowedFeedEntity
 import eu.unibrief.app.data.model.Article
 import eu.unibrief.app.data.repository.TimelineLogic
+import eu.unibrief.app.ui.components.AppLogo
 import eu.unibrief.app.ui.components.ArticleCard
 import eu.unibrief.app.ui.components.EmptyState
 import eu.unibrief.app.ui.components.OfflineBanner
@@ -82,7 +83,12 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppLogo(size = 40.dp)
+                        Column {
                         Text(
                             text = stringResource(R.string.home_title),
                             style = MaterialTheme.typography.titleLarge,
@@ -93,8 +99,9 @@ fun HomeScreen(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 },
                 actions = {
@@ -183,6 +190,7 @@ fun HomeScreen(
                                 title = stringResource(R.string.no_followed_feeds_title),
                                 message = stringResource(R.string.no_followed_feeds_message),
                                 icon = Icons.Default.RssFeed,
+                                useAppLogo = true,
                                 modifier = Modifier.weight(1f)
                             )
                             Button(

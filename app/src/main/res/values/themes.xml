@@ -13,4 +13,12 @@
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
         <!-- Customize your theme here. -->
     </style>
+
+    <!-- Opening/splash screen shown on launch (core-splashscreen): brand navy
+         background with the app logo, then hands off to Theme.UniBrief. -->
+    <style name="Theme.UniBrief.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_navy</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_app_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.UniBrief</item>
+    </style>
 </resources>

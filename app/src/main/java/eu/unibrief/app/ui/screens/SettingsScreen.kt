@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.unibrief.app.R
 import eu.unibrief.app.data.preferences.AppLanguage
 import eu.unibrief.app.data.preferences.AppPreferences
+import eu.unibrief.app.ui.components.AppLogo
 import eu.unibrief.app.ui.viewmodel.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -181,6 +183,17 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 20.dp, bottom = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppLogo(size = 72.dp)
+                }
+            }
+
             item {
                 SettingsSectionTitle(stringResource(R.string.background_refresh_title))
                 SettingsSwitchRow(

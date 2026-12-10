@@ -22,10 +22,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
@@ -110,10 +112,32 @@ fun ShimmerListItem(
 fun ShimmerArticleList(
     count: Int = 5
 ) {
+    val logoTransition = rememberInfiniteTransition(label = "LogoPulse")
+    val logoAlpha by logoTransition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "LogoAlpha"
+    )
+
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(vertical = 8.dp)
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp, bottom = 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            AppLogo(
+                modifier = Modifier.alpha(logoAlpha),
+                size = 72.dp
+            )
+        }
         repeat(count) {
             ShimmerListItem()
         }

@@ -24,7 +24,8 @@ fun EmptyState(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Default.Inbox
+    icon: ImageVector = Icons.Default.Inbox,
+    useAppLogo: Boolean = false
 ) {
     Column(
         modifier = modifier
@@ -33,12 +34,16 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.outline
-        )
+        if (useAppLogo) {
+            AppLogo(size = 64.dp)
+        } else {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(64.dp),
+                tint = MaterialTheme.colorScheme.outline
+            )
+        }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = title,

@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "eu.unibrief.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "eu.unibrief.app"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -20,11 +20,20 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 shrink + obfuscate. The generated mapping.txt (build/outputs/mapping/release/)
+            // must be uploaded to Play Console (App bundle explorer > Deobfuscation file)
+            // so Play can deobfuscate crash/ANR reports for this version.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            ndk {
+                // Embed full native debug symbols in the AAB so Play can symbolicate
+                // native crashes without a separate symbols upload.
+                debugSymbolLevel = "FULL"
+            }
         }
     }
     compileOptions {
@@ -86,4 +95,7 @@ dependencies {
 
     // Background refresh (WorkManager)
     implementation(libs.androidx.work.runtime.ktx)
+
+    // Splash screen (opening screen with app logo)
+    implementation(libs.androidx.core.splashscreen)
 }
