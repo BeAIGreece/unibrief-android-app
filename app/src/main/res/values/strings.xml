@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">UniBrief</string>
+    <string name="nav_browse">Browse</string>
+    <string name="nav_bookmarks">Bookmarks</string>
+    <string name="select_country">Select Country</string>
+    <string name="universities">Universities</string>
+    <string name="departments">Feeds &amp; Departments</string>
+    <string name="articles">Articles</string>
+    <string name="search_universities">Search university name or code…</string>
+    <string name="no_feeds_title">No Feeds Available</string>
+    <string name="no_feeds_message">No RSS feeds have been verified yet for this university.</string>
+    <string name="no_articles_title">No Articles Found</string>
+    <string name="no_articles_message">This feed currently has no news items.</string>
+    <string name="no_bookmarks_title">No Bookmarks Saved</string>
+    <string name="no_bookmarks_message">Articles you bookmark will appear here for offline reading.</string>
+    <string name="error_title">Something went wrong</string>
+    <string name="retry">Retry</string>
+    <string name="main_feed">Main Feed</string>
+    <string name="department_feed">Department</string>
+    <string name="share">Share</string>
+    <string name="open_in_browser">Open in Browser</string>
+</resources>
