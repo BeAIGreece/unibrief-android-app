@@ -35,3 +35,6 @@ Thumbs.db
 *.jks
 *.keystore
 keystore.properties
+
+# R8 deobfuscation mapping exported for Play Console (36 MB generated file — do not commit)
+/app/release/
