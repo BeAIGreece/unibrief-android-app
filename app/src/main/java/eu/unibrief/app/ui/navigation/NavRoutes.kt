@@ -4,6 +4,9 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 
 sealed class NavRoutes(val route: String) {
+    object Home : NavRoutes("home")
+
+    object Settings : NavRoutes("settings")
     object Countries : NavRoutes("countries")
 
     object Universities : NavRoutes("universities/{file}/{countryName}") {
@@ -22,12 +25,20 @@ sealed class NavRoutes(val route: String) {
         }
     }
 
-    object Articles : NavRoutes("articles/{rssUrl}/{universityName}/{departmentName}") {
-        fun createRoute(rssUrl: String, universityName: String, departmentName: String): String {
+    object Articles : NavRoutes("articles/{rssUrl}/{universityName}/{departmentName}/{feedNameEn}/{feedType}") {
+        fun createRoute(
+            rssUrl: String,
+            universityName: String,
+            departmentName: String,
+            feedNameEn: String = "",
+            feedType: String = "department"
+        ): String {
             val encodedUrl = encode(rssUrl)
             val encodedUni = encode(universityName)
             val encodedDep = encode(departmentName)
-            return "articles/$encodedUrl/$encodedUni/$encodedDep"
+            val encodedNameEn = encode(feedNameEn)
+            val encodedType = encode(feedType.ifBlank { "department" })
+            return "articles/$encodedUrl/$encodedUni/$encodedDep/$encodedNameEn/$encodedType"
         }
     }
 

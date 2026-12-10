@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,16 +43,19 @@ fun ArticlesScreen(
     rssUrl: String,
     universityName: String?,
     departmentName: String?,
+    feedNameEn: String? = null,
+    feedType: String = "department",
     viewModel: ArticlesViewModel,
     onBackClick: () -> Unit,
     onArticleClick: (Article) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LaunchedEffect(rssUrl) {
-        viewModel.loadArticles(rssUrl, universityName, departmentName)
+    LaunchedEffect(rssUrl, universityName, departmentName, feedNameEn, feedType) {
+        viewModel.loadArticles(rssUrl, universityName, departmentName, feedNameEn, feedType)
     }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isFollowed by viewModel.isFollowed.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val pullToRefreshState = rememberPullToRefreshState()
 
@@ -83,6 +88,21 @@ fun ArticlesScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { viewModel.toggleFollow() }) {
+                        Icon(
+                            imageVector = if (isFollowed) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                            contentDescription = stringResource(
+                                if (isFollowed) R.string.unfollow_feed else R.string.follow_feed
+                            ),
+                            tint = if (isFollowed) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
                     }
                 },

@@ -1,6 +1,10 @@
 package eu.unibrief.app.ui.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -24,25 +29,43 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-
 import coil3.compose.AsyncImage
+import eu.unibrief.app.R
 import eu.unibrief.app.data.model.Article
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ArticleCard(
     article: Article,
     onClick: () -> Unit,
     onBookmarkToggle: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showSource: Boolean = false,
+    preferEnglishNames: Boolean = false,
+    onToggleRead: (() -> Unit)? = null
 ) {
+    val sourceLabel = buildList {
+        article.universityName?.takeIf { it.isNotBlank() }?.let { add(it) }
+        val department = if (preferEnglishNames && !article.departmentNameEn.isNullOrBlank()) {
+            article.departmentNameEn
+        } else {
+            article.departmentName
+        }
+        department?.takeIf { it.isNotBlank() }?.let { add(it) }
+    }.joinToString(" • ")
+
     Card(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onToggleRead
+            ),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -61,19 +84,50 @@ fun ArticleCard(
                 Column(
                     modifier = Modifier.weight(1f)
                 ) {
-                    if (!article.formattedDate.isBlank()) {
+                    if (showSource && sourceLabel.isNotBlank()) {
                         Text(
-                            text = article.formattedDate,
+                            text = sourceLabel,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(modifier = Modifier.height(3.dp))
+                    }
+                    if (!article.formattedDate.isBlank() || !article.isRead) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            if (!article.isRead) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary)
+                                )
+                            }
+                            if (!article.formattedDate.isBlank()) {
+                                Text(
+                                    text = article.formattedDate,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                         Spacer(modifier = Modifier.height(4.dp))
                     }
                     Text(
                         text = article.title,
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (article.isRead) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        fontWeight = if (article.isRead) FontWeight.Normal else FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -85,7 +139,9 @@ fun ArticleCard(
                 ) {
                     Icon(
                         imageVector = if (article.isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = "Bookmark",
+                        contentDescription = stringResource(
+                            if (article.isBookmarked) R.string.remove_bookmark else R.string.add_bookmark
+                        ),
                         tint = if (article.isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                     )
                 }

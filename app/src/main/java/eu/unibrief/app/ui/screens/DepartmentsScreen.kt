@@ -17,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.RssFeed
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,6 +64,8 @@ fun DepartmentsScreen(
     }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val followedFeeds by viewModel.followedFeeds.collectAsStateWithLifecycle()
+    val followedRssUrls = followedFeeds.map { it.rssUrl }.toSet()
 
     Scaffold(
         modifier = modifier,
@@ -130,9 +134,11 @@ fun DepartmentsScreen(
                             item {
                                 SectionHeader(title = stringResource(R.string.main_feed))
                             }
-                            items(state.data.mainFeeds) { feed ->
+                            items(state.data.mainFeeds, key = { it.rssUrl }) { feed ->
                                 DepartmentFeedCard(
                                     feed = feed,
+                                    isFollowed = feed.rssUrl in followedRssUrls,
+                                    onFollowToggle = { viewModel.toggleFollow(feed, universityName) },
                                     onClick = { onFeedClick(feed) }
                                 )
                             }
@@ -143,9 +149,11 @@ fun DepartmentsScreen(
                             item {
                                 SectionHeader(title = stringResource(R.string.departments))
                             }
-                            items(state.data.departmentFeeds) { feed ->
+                            items(state.data.departmentFeeds, key = { it.rssUrl }) { feed ->
                                 DepartmentFeedCard(
                                     feed = feed,
+                                    isFollowed = feed.rssUrl in followedRssUrls,
+                                    onFollowToggle = { viewModel.toggleFollow(feed, universityName) },
                                     onClick = { onFeedClick(feed) }
                                 )
                             }
@@ -173,6 +181,8 @@ fun SectionHeader(title: String) {
 @Composable
 fun DepartmentFeedCard(
     feed: DepartmentFeed,
+    isFollowed: Boolean = false,
+    onFollowToggle: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     Card(
@@ -238,6 +248,22 @@ fun DepartmentFeedCard(
                         labelColor = if (feed.isMain) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 )
+            }
+
+            if (onFollowToggle != null) {
+                IconButton(onClick = onFollowToggle) {
+                    Icon(
+                        imageVector = if (isFollowed) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                        contentDescription = stringResource(
+                            if (isFollowed) R.string.unfollow_feed else R.string.follow_feed
+                        ),
+                        tint = if (isFollowed) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
             }
 
             Icon(

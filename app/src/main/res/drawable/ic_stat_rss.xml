@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small (status-bar) notification icon: single-color RSS glyph. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4,4.44v2.83c7.03,0 12.73,5.7 12.73,12.73h2.83c0,-8.59 -6.97,-15.56 -15.56,-15.56zM4,10.1v2.83c3.97,0 7.18,3.21 7.18,7.18h2.83c0,-5.53 -4.48,-10.01 -10.01,-10.01zM6.18,15.64a2.18,2.18 0,1 1,0 4.36a2.18,2.18 0,1 1,0 -4.36z" />
+</vector>

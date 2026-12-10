@@ -3,9 +3,13 @@ package eu.unibrief.app.ui.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -15,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -24,16 +29,21 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import eu.unibrief.app.R
+import eu.unibrief.app.data.preferences.AppLanguage
 import eu.unibrief.app.ui.screens.ArticleDetailScreen
 import eu.unibrief.app.ui.screens.ArticlesScreen
 import eu.unibrief.app.ui.screens.BookmarksScreen
 import eu.unibrief.app.ui.screens.CountriesScreen
 import eu.unibrief.app.ui.screens.DepartmentsScreen
+import eu.unibrief.app.ui.screens.HomeScreen
+import eu.unibrief.app.ui.screens.SettingsScreen
 import eu.unibrief.app.ui.screens.UniversitiesScreen
 import eu.unibrief.app.ui.viewmodel.ArticlesViewModel
 import eu.unibrief.app.ui.viewmodel.BookmarksViewModel
 import eu.unibrief.app.ui.viewmodel.CountriesViewModel
 import eu.unibrief.app.ui.viewmodel.DepartmentsViewModel
+import eu.unibrief.app.ui.viewmodel.HomeViewModel
+import eu.unibrief.app.ui.viewmodel.SettingsViewModel
 import eu.unibrief.app.ui.viewmodel.UniversitiesViewModel
 
 @Composable
@@ -42,6 +52,16 @@ fun AppNavigation() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
+    fun navigateTopLevel(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     // Hide bottom bar on ArticleDetail screen
     val showBottomBar = currentRoute != NavRoutes.ArticleDetail.route
 
@@ -49,24 +69,29 @@ fun AppNavigation() {
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
+                    val isHomeSelected = currentRoute == NavRoutes.Home.route
                     val isBrowseSelected = currentRoute == NavRoutes.Countries.route ||
                             currentRoute?.startsWith("universities") == true ||
                             currentRoute?.startsWith("departments") == true ||
                             currentRoute?.startsWith("articles") == true
-
                     val isBookmarksSelected = currentRoute == NavRoutes.Bookmarks.route
+                    val isSettingsSelected = currentRoute == NavRoutes.Settings.route
+
+                    NavigationBarItem(
+                        selected = isHomeSelected,
+                        onClick = { navigateTopLevel(NavRoutes.Home.route) },
+                        icon = {
+                            Icon(
+                                imageVector = if (isHomeSelected) Icons.Filled.Home else Icons.Outlined.Home,
+                                contentDescription = stringResource(R.string.nav_home)
+                            )
+                        },
+                        label = { Text(text = stringResource(R.string.nav_home)) }
+                    )
 
                     NavigationBarItem(
                         selected = isBrowseSelected,
-                        onClick = {
-                            navController.navigate(NavRoutes.Countries.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navigateTopLevel(NavRoutes.Countries.route) },
                         icon = {
                             Icon(
                                 imageVector = if (isBrowseSelected) Icons.Filled.Public else Icons.Outlined.Public,
@@ -78,15 +103,7 @@ fun AppNavigation() {
 
                     NavigationBarItem(
                         selected = isBookmarksSelected,
-                        onClick = {
-                            navController.navigate(NavRoutes.Bookmarks.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navigateTopLevel(NavRoutes.Bookmarks.route) },
                         icon = {
                             Icon(
                                 imageVector = if (isBookmarksSelected) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
@@ -95,15 +112,47 @@ fun AppNavigation() {
                         },
                         label = { Text(text = stringResource(R.string.nav_bookmarks)) }
                     )
+
+                    NavigationBarItem(
+                        selected = isSettingsSelected,
+                        onClick = { navigateTopLevel(NavRoutes.Settings.route) },
+                        icon = {
+                            Icon(
+                                imageVector = if (isSettingsSelected) Icons.Filled.Settings else Icons.Outlined.Settings,
+                                contentDescription = stringResource(R.string.nav_settings)
+                            )
+                        },
+                        label = { Text(text = stringResource(R.string.nav_settings)) }
+                    )
                 }
             }
         }
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = NavRoutes.Countries.route,
+            startDestination = NavRoutes.Home.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+            // 0. Home Screen (timeline of followed feeds)
+            composable(route = NavRoutes.Home.route) {
+                val homeViewModel: HomeViewModel = viewModel()
+                val settingsViewModel: SettingsViewModel = viewModel()
+                val language by settingsViewModel.language.collectAsStateWithLifecycle(
+                    initialValue = AppLanguage.Local
+                )
+                HomeScreen(
+                    viewModel = homeViewModel,
+                    preferEnglishNames = language == AppLanguage.English,
+                    onArticleClick = { article ->
+                        homeViewModel.markRead(article.link)
+                        navController.navigate(
+                            NavRoutes.ArticleDetail.createRoute(article.link, article.title)
+                        )
+                    },
+                    onBrowseClick = { navigateTopLevel(NavRoutes.Countries.route) }
+                )
+            }
+
             // 1. Countries Screen
             composable(route = NavRoutes.Countries.route) {
                 val countriesViewModel: CountriesViewModel = viewModel()
@@ -168,7 +217,9 @@ fun AppNavigation() {
                             NavRoutes.Articles.createRoute(
                                 rssUrl = feed.rssUrl,
                                 universityName = universityName,
-                                departmentName = feed.name
+                                departmentName = feed.name,
+                                feedNameEn = feed.nameEn.orEmpty(),
+                                feedType = feed.type
                             )
                         )
                     }
@@ -181,21 +232,35 @@ fun AppNavigation() {
                 arguments = listOf(
                     navArgument("rssUrl") { type = NavType.StringType },
                     navArgument("universityName") { type = NavType.StringType },
-                    navArgument("departmentName") { type = NavType.StringType }
+                    navArgument("departmentName") { type = NavType.StringType },
+                    navArgument("feedNameEn") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                    navArgument("feedType") {
+                        type = NavType.StringType
+                        defaultValue = "department"
+                    }
                 )
             ) { backStackEntry ->
                 val encodedUrl = backStackEntry.arguments?.getString("rssUrl") ?: ""
                 val encodedUni = backStackEntry.arguments?.getString("universityName") ?: ""
                 val encodedDep = backStackEntry.arguments?.getString("departmentName") ?: ""
+                val encodedNameEn = backStackEntry.arguments?.getString("feedNameEn") ?: ""
+                val encodedType = backStackEntry.arguments?.getString("feedType") ?: ""
                 val rssUrl = NavRoutes.decode(encodedUrl)
                 val universityName = NavRoutes.decode(encodedUni)
                 val departmentName = NavRoutes.decode(encodedDep)
+                val feedNameEn = NavRoutes.decode(encodedNameEn).takeIf { it.isNotBlank() }
+                val feedType = NavRoutes.decode(encodedType).ifBlank { "department" }
 
                 val articlesViewModel: ArticlesViewModel = viewModel()
                 ArticlesScreen(
                     rssUrl = rssUrl,
                     universityName = universityName,
                     departmentName = departmentName,
+                    feedNameEn = feedNameEn,
+                    feedType = feedType,
                     viewModel = articlesViewModel,
                     onBackClick = { navController.popBackStack() },
                     onArticleClick = { article ->
@@ -218,10 +283,15 @@ fun AppNavigation() {
                 val encodedTitle = backStackEntry.arguments?.getString("title") ?: ""
                 val url = NavRoutes.decode(encodedUrl)
                 val title = NavRoutes.decode(encodedTitle)
+                val settingsViewModel: SettingsViewModel = viewModel()
+                val readerFontSize by settingsViewModel.readerFontSize.collectAsStateWithLifecycle(
+                    initialValue = eu.unibrief.app.data.preferences.AppPreferences.DEFAULT_READER_FONT_SIZE
+                )
 
                 ArticleDetailScreen(
                     url = url,
                     title = title,
+                    readerFontSize = readerFontSize,
                     onBackClick = { navController.popBackStack() }
                 )
             }
@@ -236,6 +306,15 @@ fun AppNavigation() {
                             NavRoutes.ArticleDetail.createRoute(article.link, article.title)
                         )
                     }
+                )
+            }
+
+            // 7. Settings Screen
+            composable(route = NavRoutes.Settings.route) {
+                val settingsViewModel: SettingsViewModel = viewModel()
+                SettingsScreen(
+                    viewModel = settingsViewModel,
+                    onBackClick = { navController.popBackStack() }
                 )
             }
         }

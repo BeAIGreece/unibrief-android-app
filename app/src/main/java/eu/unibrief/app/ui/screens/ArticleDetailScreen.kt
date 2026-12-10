@@ -42,6 +42,7 @@ import eu.unibrief.app.R
 fun ArticleDetailScreen(
     url: String,
     title: String,
+    readerFontSize: Int = 100,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -134,6 +135,7 @@ fun ArticleDetailScreen(
                                 setSupportZoom(true)
                                 builtInZoomControls = true
                                 displayZoomControls = false
+                                textZoom = readerFontSize
                             }
 
                             webViewClient = object : WebViewClient() {
@@ -155,6 +157,12 @@ fun ArticleDetailScreen(
                             }
 
                             loadUrl(url)
+                        }
+                    },
+                    update = { webView ->
+                        // Apply live reader-font-size changes without recreating the WebView.
+                        if (webView.settings.textZoom != readerFontSize) {
+                            webView.settings.textZoom = readerFontSize
                         }
                     },
                     modifier = Modifier.fillMaxSize()

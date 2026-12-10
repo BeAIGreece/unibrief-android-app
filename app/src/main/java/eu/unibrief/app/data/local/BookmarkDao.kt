@@ -11,6 +11,12 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmarks ORDER BY bookmarkedAt DESC")
     fun getAllBookmarks(): Flow<List<BookmarkEntity>>
 
+    @Query("SELECT * FROM bookmarks ORDER BY bookmarkedAt DESC")
+    suspend fun getAllBookmarksOnce(): List<BookmarkEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertBookmarks(bookmarks: List<BookmarkEntity>)
+
     @Query("SELECT EXISTS(SELECT 1 FROM bookmarks WHERE link = :link)")
     fun isBookmarked(link: String): Flow<Boolean>
 

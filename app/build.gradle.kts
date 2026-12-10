@@ -83,4 +83,7 @@ dependencies {
 
     // Custom Tabs
     implementation(libs.androidx.browser)
+
+    // Background refresh (WorkManager)
+    implementation(libs.androidx.work.runtime.ktx)
 }

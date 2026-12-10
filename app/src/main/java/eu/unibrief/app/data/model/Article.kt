@@ -10,5 +10,8 @@ data class Article(
     val feedTitle: String? = null,
     val universityName: String? = null,
     val departmentName: String? = null,
-    val isBookmarked: Boolean = false
+    val isBookmarked: Boolean = false,
+    val isRead: Boolean = false,
+    val rssUrl: String? = null,
+    val departmentNameEn: String? = null
 )
